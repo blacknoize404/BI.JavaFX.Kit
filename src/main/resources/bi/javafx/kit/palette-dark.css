@@ -1,0 +1,73 @@
+/* BI.JavaFX.Kit — paleta oscura: solo colores. Las dos definen los mismos nombres; una aplicación con sus propios
+   colores escribe otra igual y la pone en la escena en lugar de esta. */
+
+.root {
+
+  /* ---- Superficies: niveles de elevación, del fondo al primer plano ---- */
+  -surface-0: #222422;   /* barras, menús emergentes */
+  -surface-1: #1b1d1b;   /* cuerpo de las ventanas */
+  -surface-2: #262826;   /* campos y tarjetas */
+  -surface-3: #323532;   /* hover sobre campos */
+  -row-alt: #1f211f;   /* filas alternas de las tablas */
+  -line: #383b38;        /* bordes sutiles */
+  -line-strong: derive(-line, 30%);   /* bordes al pasar el ratón */
+
+  /* ---- Marco: barra superior y lateral, con el verde de la marca iluminando su esquina ---- */
+  -frame: #272a27;
+  -frame-glow: rgba(122, 201, 67, 0.28);
+  -frame-glow-end: rgba(122, 201, 67, 0);
+  -frame-hover: rgba(255, 255, 255, 0.08);
+  -nav-active: rgba(122, 201, 67, 0.24);
+  -close-hover: #e81123;
+
+  /* ---- Siluetas mientras algo carga ---- */
+  -skeleton: #2f322f;
+
+  /* ---- Texto ---- */
+  -text-0: #e9ebe8;      /* primario */
+  -text-1: #a6aba5;      /* secundario, aclaraciones */
+  -text-2: #858b84;      /* deshabilitado, metadatos */
+  -on-accent: #1a1a1a;   /* texto sobre acentos llenos */
+
+  /* ---- Estados (texto, trazos y barras) ---- */
+  -ok: #7AC943;
+  -warn: #FBB03B;
+  -err: #ef5a5f;
+  -info: #3FA9F5;
+  -accent-ink: #7AC943;          /* el verde de marca usado como texto o glifo */
+  -danger-fill: #e5484d;         /* relleno rojo con texto oscuro encima */
+  -danger-text: derive(-err, 60%);
+
+  /* ---- Interacción ---- */
+  -accent-fill: #7AC943;         /* el acento como relleno (botón principal, casillas), con -on-accent encima */
+  -focus-ring: rgba(122, 201, 67, 0.55);
+  -hover-tint: rgba(255, 255, 255, 0.06);
+  -accent-tint: rgba(122, 201, 67, 0.20);
+  -accent-tint-strong: rgba(122, 201, 67, 0.38);
+  -accent-text: #eaffdf;         /* texto sobre -accent-tint */
+  -popup-shadow: rgba(0, 0, 0, 0.55);
+  -soft-shadow: rgba(0, 0, 0, 0.45);
+
+  /* ---- Barras de desplazamiento ---- */
+  -slider-track: #3a3d3a;
+  -scroll-thumb: #434643;
+  -scroll-thumb-hover: #5a5e5a;
+  -table-thumb: #4a4e4a;
+  -table-thumb-hover: #676c67;
+
+  /* ---- Gráficos ---- */
+  -series-0: #7AC943;            /* host principal */
+  -series-0-fill-top: rgba(122, 201, 67, 0.35);
+  -series-0-fill-bottom: rgba(122, 201, 67, 0.03);
+  -series-threshold: #FBB03B;
+  -series-3: #b388ff;
+  -series-4: #4dd0e1;
+  -series-5: #f06292;
+  -series-6: #90a4ae;
+  -series-speed-latency: #ffb74d;
+  -grid-line: rgba(255, 255, 255, 0.08);
+  -chart-muted: #ffffff66;
+
+  /* ---- Controles de JavaFX sin estilo propio ---- */
+  -fx-base: #000;
+}

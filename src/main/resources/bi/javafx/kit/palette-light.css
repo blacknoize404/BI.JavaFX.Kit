@@ -1,0 +1,73 @@
+/* BI.JavaFX.Kit — paleta clara: solo colores. Las dos definen los mismos nombres; una aplicación con sus propios
+   colores escribe otra igual y la pone en la escena en lugar de esta. */
+
+.root {
+
+  /* ---- Superficies ---- */
+  -surface-0: #ffffff;   /* barras, menús emergentes */
+  -surface-1: #f7f9f6;   /* cuerpo de las ventanas */
+  -surface-2: #ffffff;   /* campos y tarjetas */
+  -surface-3: #e8ede5;   /* hover sobre campos */
+  -row-alt: #f9fbf8;
+  -line: #d8dfd4;
+  -line-strong: #a9b3a4;
+
+  /* ---- Marco: barra superior y lateral, con el verde de la marca iluminando su esquina ---- */
+  -frame: #e6ebe2;
+  -frame-glow: rgba(122, 201, 67, 0.42);
+  -frame-glow-end: rgba(122, 201, 67, 0);
+  -frame-hover: rgba(30, 60, 20, 0.08);
+  -nav-active: rgba(90, 170, 40, 0.30);
+  -close-hover: #e81123;
+
+  /* ---- Siluetas mientras algo carga ---- */
+  -skeleton: #e3e9df;
+
+  /* ---- Texto ---- */
+  -text-0: #1b201a;
+  -text-1: #4f584c;
+  -text-2: #667063;
+  -on-accent: #1a1a1a;
+
+  /* ---- Estados ---- */
+  -ok: #2b7330;
+  -warn: #9a5400;
+  -err: #c62828;
+  -info: #1565c0;
+  -accent-ink: #2b7330;
+  -danger-fill: #e5484d;
+  -danger-text: #c62828;
+
+  /* ---- Interacción ---- */
+  -accent-fill: #7AC943;         /* el acento como relleno (botón principal, casillas), con -on-accent encima */
+  -focus-ring: rgba(56, 142, 60, 0.60);
+  -hover-tint: rgba(0, 0, 0, 0.05);
+  -accent-tint: rgba(122, 201, 67, 0.22);
+  -accent-tint-strong: rgba(122, 201, 67, 0.40);
+  -accent-text: #1b5e20;
+  -popup-shadow: rgba(0, 0, 0, 0.20);
+  -soft-shadow: rgba(0, 0, 0, 0.18);
+
+  /* ---- Barras de desplazamiento ---- */
+  -slider-track: #dbe2d7;
+  -scroll-thumb: #c8d0c4;
+  -scroll-thumb-hover: #a9b3a4;
+  -table-thumb: #c2cabe;
+  -table-thumb-hover: #9ca697;
+
+  /* ---- Gráficos ---- */
+  -series-0: #388e3c;
+  -series-0-fill-top: rgba(76, 175, 80, 0.32);
+  -series-0-fill-bottom: rgba(76, 175, 80, 0.03);
+  -series-threshold: #c77700;
+  -series-3: #7e57c2;
+  -series-4: #00838f;
+  -series-5: #c2185b;
+  -series-6: #546e7a;
+  -series-speed-latency: #e65100;
+  -grid-line: rgba(0, 0, 0, 0.08);
+  -chart-muted: #00000055;
+
+  /* ---- Controles de JavaFX sin estilo propio ---- */
+  -fx-base: #ececec;
+}

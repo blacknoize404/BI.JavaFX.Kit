@@ -1,0 +1,1075 @@
+/* ================================================================
+   BI.JavaFX.Kit — hoja de estilos
+   Aquí van las reglas; los colores se usan por nombre y los define una paleta (palette-dark.css, palette-light.css o
+   una propia con los mismos nombres), que va en la misma escena. Esta hoja no define ninguno: añadir un tema es
+   escribir otra paleta.
+   ================================================================ */
+
+@font-face { font-family: 'DM Sans'; src: url("fonts/DMSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: 'DM Sans Medium'; src: url("fonts/DMSans-Medium.ttf") format("truetype"); }
+@font-face { font-family: 'DM Sans SemiBold'; src: url("fonts/DMSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: 'DM Sans Black'; src: url("fonts/DMSans-Black.ttf") format("truetype"); }
+
+/* --------------- Texto base --------------- */
+.text {
+  -fx-font-smoothing-type: gray;
+}
+
+.label {
+  -fx-text-fill: -text-0;
+  -fx-font-family: "DM Sans SemiBold";
+}
+
+/* Texto de apoyo: valores actuales y aclaraciones. */
+.hint {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 11px;
+}
+
+/* Rótulos de sección dentro de Ajustes. */
+.section-caption {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans Medium";
+  -fx-font-size: 12px;
+  -fx-padding: 10 0 0 0;
+}
+
+.text-header {
+  -fx-font-family: "DM Sans SemiBold";
+}
+
+/* --------------- Botones --------------- */
+.button,
+.toggle-button,
+.radio-button>.radio,
+.check-box>.box,
+.menu-button,
+.choice-box,
+.color-picker.split-button>.color-picker-label {
+  -fx-cursor: hand;
+  -fx-font-family: "DM Sans SemiBold";
+  -fx-background-insets: 0;
+  -fx-text-fill: -text-0;
+  -fx-background-color: -surface-2;
+  -fx-background-radius: 7;
+  -fx-border-radius: 7;
+  -fx-border-width: 1;
+  -fx-border-color: -line;
+  -fx-padding: 6 14;
+  transition-property: -fx-opacity, -fx-translate-y, -fx-background-color, -fx-border-color;
+  transition-duration: 0.12s, 0.12s, 0.15s, 0.15s;
+}
+
+.button:hover,
+.toggle-button:hover,
+.menu-button:hover,
+.choice-box:hover {
+  -fx-background-color: -surface-3;
+  -fx-border-color: -line-strong;
+}
+
+.button:focused,
+.toggle-button:focused,
+.menu-button:focused,
+.choice-box:focused {
+  -fx-border-color: -focus-ring;
+}
+
+.button:pressed,
+.toggle-button:pressed {
+  -fx-opacity: 0.85;
+  -fx-translate-y: 1px;
+}
+
+/* Acción principal (Guardar, Iniciar): verde lleno con texto oscuro. */
+.button-primary,
+.button-green {
+  -fx-background-color: -accent-fill;
+  -fx-border-color: transparent;
+  -fx-text-fill: -on-accent;
+}
+
+.button-primary:hover,
+.button-green:hover {
+  -fx-background-color: derive(-accent-fill, 12%);
+}
+
+/* Acción secundaria en la misma fila que una primaria: discreta, sin competir. */
+.button-ghost {
+  -fx-background-color: transparent;
+  -fx-border-color: -line;
+  -fx-text-fill: -text-1;
+}
+
+.button-ghost:hover {
+  -fx-background-color: -hover-tint;
+  -fx-border-color: -line-strong;
+  -fx-text-fill: -text-0;
+}
+
+/* Acciones destructivas o de parada. */
+.button-danger {
+  -fx-background-color: transparent;
+  -fx-border-color: -err;
+  -fx-text-fill: -danger-text;
+}
+
+.button-danger:hover {
+  -fx-background-color: rgba(229, 72, 77, 0.15);
+}
+
+/* --------------- Campos de formulario --------------- */
+.field {
+  -fx-font-family: "DM Sans SemiBold";
+}
+
+.text-field {
+  -fx-border-insets: 0;
+  -fx-border-radius: 7;
+  -fx-border-style: solid;
+  -fx-border-color: -line;
+  -fx-border-width: 1;
+
+  -fx-background-radius: 7;
+  -fx-background-color: -surface-2;
+  -fx-text-fill: -text-0;
+  -fx-highlight-fill: -accent-tint-strong;
+  -fx-highlight-text-fill: -accent-text;
+  -fx-prompt-text-fill: -text-2;
+  -fx-padding: 6 10;
+  transition-property: -fx-border-color, -fx-background-color;
+  transition-duration: 0.15s, 0.15s;
+}
+
+.text-field:hover {
+  -fx-border-color: -line-strong;
+}
+
+.text-field:focused {
+  -fx-border-color: -focus-ring;
+  -fx-background-color: derive(-surface-2, 8%);
+}
+
+.text-field.invalid {
+  -fx-border-color: -err;
+  -fx-background-color: rgba(229, 72, 77, 0.08);
+}
+
+.check-box {
+  -fx-text-fill: -text-0;
+  -fx-font-family: "DM Sans SemiBold";
+}
+
+.check-box>.box {
+  -fx-background-color: -surface-2;
+  -fx-background-radius: 5;
+  -fx-border-color: -line;
+  -fx-border-radius: 5;
+  -fx-padding: 3;
+}
+
+.check-box:hover>.box {
+  -fx-border-color: -line-strong;
+}
+
+.check-box:focused>.box {
+  -fx-border-color: -focus-ring;
+}
+
+.check-box:selected>.box {
+  -fx-background-color: -accent-fill;
+  -fx-border-color: -accent-fill;
+}
+
+.check-box:selected>.box>.mark {
+  -fx-background-color: -on-accent;
+}
+
+.radio-button {
+  -fx-text-fill: -text-0;
+}
+
+.radio-button>.radio {
+  -fx-background-color: -surface-2;
+  -fx-border-color: -line;
+  -fx-border-width: 1;
+}
+
+.radio-button:selected>.radio>.dot {
+  -fx-background-color: -accent-ink;
+}
+
+/* --------------- Combos y listas emergentes --------------- */
+.combo-box-base,
+.combo-box-base:editable>.arrow-button {
+  -fx-border-radius: 7;
+  -fx-border-style: solid;
+  -fx-border-color: -line;
+  -fx-border-width: 1;
+  -fx-background-color: -surface-2;
+  -fx-background-radius: 7;
+  -fx-padding: 2 5;
+}
+
+.menu-button {
+  -fx-padding: 1 4;
+}
+
+.combo-box:hover {
+  -fx-background-color: -surface-3;
+  -fx-border-color: -line-strong;
+}
+
+.combo-box:focused {
+  -fx-border-color: -focus-ring;
+}
+
+.combo-box>.list-cell {
+  -fx-background-color: transparent;
+  -fx-text-fill: -text-0;
+}
+
+.arrow {
+  -fx-background-color: -text-1;
+}
+
+.combo-box-popup>.list-view {
+  -fx-background-color: -surface-0;
+  -fx-background-insets: 0;
+  -fx-background-radius: 10;
+  -fx-border-color: -line;
+  -fx-border-radius: 10;
+  -fx-border-width: 1;
+  -fx-padding: 4;
+  -fx-effect: dropshadow(three-pass-box, -popup-shadow, 12, 0, 0, 4);
+}
+
+.combo-box-popup>.list-view>.virtual-flow>.clipped-container>.sheet>.list-cell {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 6;
+  -fx-padding: 6 12;
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 13px;
+  -fx-cursor: hand;
+}
+
+.combo-box-popup>.list-view>.virtual-flow>.clipped-container>.sheet>.list-cell:filled:hover,
+.combo-box-popup>.list-view>.virtual-flow>.clipped-container>.sheet>.list-cell:filled:focused {
+  -fx-background-color: -accent-tint;
+  -fx-text-fill: -accent-text;
+}
+
+.combo-box-popup>.list-view>.virtual-flow>.clipped-container>.sheet>.list-cell:filled:selected,
+.combo-box-popup>.list-view>.virtual-flow>.clipped-container>.sheet>.list-cell:filled:selected:hover {
+  -fx-background-color: -accent-tint-strong;
+  -fx-text-fill: -accent-text;
+}
+
+/* --------------- Tooltip, hiperenlaces, diálogos --------------- */
+.tooltip {
+  -fx-background-color: -surface-0;
+  -fx-background-radius: 7;
+  -fx-border-color: -line;
+  -fx-border-radius: 7;
+  -fx-border-width: 1;
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 11.5px;
+  -fx-padding: 6 10;
+  -fx-effect: dropshadow(three-pass-box, -soft-shadow, 10, 0, 0, 3);
+}
+
+.hyperlink {
+  -fx-text-fill: -info;
+  -fx-font-family: "DM Sans";
+  -fx-border-color: transparent;
+}
+
+.hyperlink:hover {
+  -fx-text-fill: derive(-info, 35%);
+  -fx-underline: true;
+}
+
+/* Los Alert de JavaFX con el mismo tema oscuro. */
+.dialog-pane {
+  -fx-background-color: -surface-1;
+  -fx-border-color: -line;
+  -fx-border-width: 1;
+}
+
+.dialog-pane .label {
+  -fx-text-fill: -text-0;
+  -fx-font-family: "DM Sans";
+}
+
+.dialog-pane .button-bar .button {
+  -fx-font-size: 12px;
+}
+
+.dialog-pane .header-panel {
+  -fx-background-color: -surface-0;
+}
+
+.dialog-pane .header-panel .label {
+  -fx-text-fill: -text-0;
+  -fx-font-family: "DM Sans SemiBold";
+}
+
+/* --------------- Sliders --------------- */
+.slider .track {
+  -fx-background-color: -slider-track;
+  -fx-background-radius: 4;
+  -fx-pref-height: 6;
+}
+
+.slider .thumb {
+  -fx-background-color: -accent-fill;
+  -fx-background-radius: 9;
+  -fx-cursor: hand;
+  -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.35), 4, 0, 0, 1);
+}
+
+.slider .thumb:hover {
+  -fx-background-color: derive(-accent-fill, 12%);
+}
+
+.slider:focused .thumb {
+  -fx-effect: dropshadow(three-pass-box, -focus-ring, 8, 0.4, 0, 0);
+}
+
+/* Las barras de título: planas sobre el marco, sin relleno propio de JavaFX. */
+.header-bar {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+}
+
+.header-bar .label {
+  -fx-text-fill: -text-0;
+  -fx-font-family: "DM Sans SemiBold";
+}
+
+/* --------------- Ventana principal: el marco --------------- */
+
+/* La barra superior y la lateral son una sola superficie; el verde de la marca ilumina la esquina del logo y se
+   apaga en diagonal. La sección va en un panel redondeado dentro del marco. */
+.shell {
+  -fx-background-color: -frame,
+    radial-gradient(center 110px 0px, radius 520px, -frame-glow 0%, -frame-glow-end 100%);
+}
+
+.shell-bar {
+  -fx-min-height: 44;
+  -fx-pref-height: 44;
+}
+
+.brand {
+  -fx-padding: 0 0 0 16;
+}
+
+.view-title {
+  -fx-font-size: 15px;
+  -fx-padding: 0 0 0 4;
+}
+
+.bar-readouts {
+  -fx-spacing: 18;
+  -fx-padding: 0 14 0 0;
+}
+
+.bar-readout {
+  -fx-spacing: 6;
+}
+
+.header-bar .bar-caption {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 12px;
+}
+
+.bar-value {
+  -fx-font-size: 12px;
+}
+
+.bar-rate {
+  -fx-min-width: 62;
+}
+
+.header-bar .bar-value.notify-warning {
+  -fx-text-fill: -warn;
+}
+
+.header-bar .bar-value.notify-error {
+  -fx-text-fill: -err;
+}
+
+/* Botones de la ventana, con las medidas y los signos finos de Windows 11. */
+.caption-button {
+  -fx-min-width: 46;
+  -fx-pref-width: 46;
+  -fx-min-height: 44;
+  -fx-pref-height: 44;
+  -fx-padding: 0;
+  -fx-cursor: default;
+  -fx-background-color: transparent;
+  -fx-background-radius: 0;
+  -fx-border-width: 0;
+}
+
+.caption-button:hover {
+  -fx-background-color: -frame-hover;
+}
+
+.caption-button:pressed {
+  -fx-translate-y: 0;
+}
+
+.caption-glyph {
+  -fx-fill: transparent;
+  -fx-stroke: -text-0;
+  -fx-stroke-width: 1;
+}
+
+.caption-button.caption-close:hover {
+  -fx-background-color: -close-hover;
+}
+
+.caption-button.caption-close:hover .caption-glyph {
+  -fx-stroke: white;
+}
+
+.sidebar {
+  -fx-padding: 0 8 8 8;
+}
+
+.nav {
+  -fx-spacing: 2;
+}
+
+.nav-item {
+  -fx-min-height: 36;
+  -fx-pref-height: 38;
+  -fx-padding: 0 12;
+  -fx-graphic-text-gap: 12;
+  -fx-background-color: transparent;
+  -fx-background-radius: 7;
+  -fx-border-color: transparent;
+  -fx-border-radius: 7;
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans Medium";
+  -fx-font-size: 13px;
+}
+
+.nav-item:hover {
+  -fx-background-color: -frame-hover;
+  -fx-border-color: transparent;
+  -fx-text-fill: -text-0;
+}
+
+.nav-item:focused {
+  -fx-border-color: transparent;
+}
+
+.nav-item:focus-visible {
+  -fx-border-color: -focus-ring;
+}
+
+.nav-item.active {
+  -fx-background-color: -nav-active;
+  -fx-text-fill: -text-0;
+}
+
+.nav-item:pressed {
+  -fx-translate-y: 0;
+}
+
+.nav-icon {
+  -fx-fill: transparent;
+  -fx-stroke: -text-1;
+  -fx-stroke-width: 1.4;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
+.nav-item:hover .nav-icon,
+.nav-item.active .nav-icon {
+  -fx-stroke: -text-0;
+}
+
+.section-panel {
+  -fx-background-color: -line, -surface-1;
+  -fx-background-insets: 0, 1;
+  -fx-background-radius: 12, 11;
+}
+
+.shell .section-panel {
+  -fx-padding: 1;
+}
+
+.section-footer {
+  -fx-padding: 10 20 12 20;
+  -fx-border-color: -line transparent transparent transparent;
+  -fx-border-width: 1 0 0 0;
+}
+
+/* --------------- Siluetas mientras algo carga --------------- */
+.skeleton {
+  -fx-background-color: -skeleton;
+  -fx-background-radius: 4;
+}
+
+.skeleton-card {
+  -fx-background-color: -line, -surface-2;
+  -fx-background-insets: 0, 1;
+  -fx-background-radius: 10, 9;
+}
+
+/* Un texto cuyo valor aún no se ha leído: ocupa su sitio, pero solo se ve la silueta. */
+.card .label.loading {
+  -fx-text-fill: transparent;
+  -fx-background-color: -skeleton;
+  -fx-background-insets: 4 0 4 0;
+  -fx-background-radius: 4;
+}
+
+/* --------------- Tarjetas --------------- */
+.card {
+  -fx-background-color: -surface-2;
+  -fx-background-radius: 10;
+  -fx-border-color: -line;
+  -fx-border-radius: 10;
+  -fx-border-width: 1;
+  -fx-padding: 12 16;
+}
+
+/* El título de una tarjeta es un botón que lleva al detalle. */
+.card-title {
+  -fx-padding: 0;
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans Medium";
+  -fx-font-size: 12px;
+}
+
+.card-title:hover {
+  -fx-background-color: transparent;
+  -fx-text-fill: -text-0;
+}
+
+.card-title:focus-visible {
+  -fx-underline: true;
+}
+
+.card-value {
+  -fx-text-fill: -accent-ink;
+  -fx-font-size: 20px;
+}
+
+.card-detail {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 12px;
+}
+
+.card-row {
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 12.5px;
+}
+
+.card-row-value {
+  -fx-font-size: 12.5px;
+}
+
+.card-value.notify-warning,
+.card-row-value.notify-warning {
+  -fx-text-fill: -warn;
+}
+
+.card-value.notify-error,
+.card-row-value.notify-error {
+  -fx-text-fill: -err;
+}
+
+.segment {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-background-radius: 7;
+  -fx-padding: 6 12;
+  -fx-cursor: hand;
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans Medium";
+}
+
+.segment:hover {
+  -fx-background-color: -hover-tint;
+  -fx-border-color: transparent;
+  -fx-text-fill: -text-0;
+}
+
+.segment:selected {
+  -fx-background-color: -accent-tint;
+  -fx-text-fill: -text-0;
+}
+
+.data-table {
+  -fx-control-inner-background: -surface-2;
+  -fx-control-inner-background-alt: -surface-2;
+  -fx-background-color: -line, -surface-2;
+  -fx-background-insets: 0, 1;
+  -fx-background-radius: 10, 9;
+  -fx-padding: 1 7 6 7;
+  -fx-table-cell-border-color: transparent;
+}
+
+.data-table .column-header-background {
+  -fx-background-color: transparent;
+}
+
+.data-table .column-header,
+.data-table .filler {
+  -fx-background-color: transparent;
+  -fx-size: 34px;
+  -fx-border-color: transparent transparent -line transparent;
+}
+
+.data-table .column-header .label {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans SemiBold";
+  -fx-alignment: CENTER_LEFT;
+  /* El mismo margen que las celdas: el título empieza donde empiezan sus datos */
+  -fx-padding: 0 6 0 6;
+}
+
+.data-table .table-row-cell {
+  -fx-background-radius: 6;
+  -fx-background-color: -fx-control-inner-background;
+  -fx-cell-size: 30px;
+}
+
+.data-table .table-row-cell:odd {
+  -fx-background-color: -fx-control-inner-background-alt;
+}
+
+.data-table .table-row-cell:empty {
+  -fx-background-color: transparent;
+}
+
+.data-table .table-row-cell:filled:hover {
+  -fx-background-color: -hover-tint;
+}
+
+.data-table .table-row-cell:filled:selected {
+  -fx-background-color: -accent-tint-strong;
+}
+
+.data-table .table-cell {
+  -fx-font-family: "DM Sans";
+  -fx-text-fill: -text-0;
+  -fx-alignment: CENTER_LEFT;
+  -fx-padding: 4 8 4 8;
+}
+
+.data-table .placeholder .label {
+  -fx-text-fill: -text-2;
+  -fx-font-family: "DM Sans";
+}
+
+/* Barras de scroll discretas dentro del informe. */
+.data-table .scroll-bar:vertical .track,
+.data-table .scroll-bar:horizontal .track {
+  -fx-background-color: transparent;
+}
+
+.data-table .scroll-bar .thumb {
+  -fx-background-color: -scroll-thumb;
+  -fx-background-radius: 5;
+}
+
+.data-table .scroll-bar .thumb:hover {
+  -fx-background-color: -scroll-thumb-hover;
+}
+
+.data-table .scroll-bar .increment-button,
+.data-table .scroll-bar .decrement-button {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+  -fx-pref-width: 0;
+  -fx-pref-height: 0;
+}
+
+/* --------------- Ajustes (SettingsView.fxml) --------------- */
+
+/* El contenido de ajustes va dentro de un scroll: la ventana puede encogerse y los
+   botones de abajo no tapan nada. La barra sigue la misma línea discreta del informe. */
+.flat-scroll {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+}
+
+.flat-scroll > .viewport {
+  -fx-background-color: transparent;
+}
+
+.flat-scroll .scroll-bar {
+  -fx-background-color: transparent;
+}
+
+.flat-scroll .scroll-bar:vertical .track {
+  -fx-background-color: transparent;
+}
+
+.flat-scroll .scroll-bar .thumb {
+  -fx-background-color: -scroll-thumb;
+  -fx-background-radius: 5;
+}
+
+.flat-scroll .scroll-bar .thumb:hover {
+  -fx-background-color: -scroll-thumb-hover;
+}
+
+.flat-scroll .scroll-bar .increment-button,
+.flat-scroll .scroll-bar .decrement-button {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+  -fx-pref-width: 0;
+  -fx-pref-height: 0;
+}
+
+.flat-scroll .scroll-bar .increment-arrow,
+.flat-scroll .scroll-bar .decrement-arrow {
+  -fx-shape: " ";
+  -fx-padding: 0;
+}
+
+/* La página se elige fuera (barra lateral o categorías de Ajustes): la cabecera de pestañas no se ve. */
+.headless-tabs {
+  -fx-tab-min-height: 0;
+  -fx-tab-max-height: 0;
+}
+
+.headless-tabs .tab-header-area {
+  visibility: hidden;
+  -fx-padding: 0;
+}
+
+.headless-tabs .tab {
+  -fx-padding: 0;
+}
+
+.headless-tabs .tab-content-area {
+  -fx-border-width: 0;
+}
+
+/* Buscador con su lupa dentro. */
+.search-field {
+  -fx-font-family: "DM Sans";
+  -fx-padding: 6 10 6 32;
+  -fx-font-size: 12.5px;
+}
+
+.search-icon {
+  -fx-fill: transparent;
+  -fx-stroke: -text-1;
+  -fx-stroke-width: 1.4;
+  -fx-stroke-line-cap: round;
+}
+
+.category {
+  transition-duration: 0s;
+  -fx-alignment: CENTER_LEFT;
+  -fx-padding: 8 12;
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans Medium";
+  -fx-font-size: 13px;
+}
+
+.category:hover {
+  -fx-background-color: -hover-tint;
+  -fx-border-color: transparent;
+  -fx-text-fill: -text-0;
+}
+
+/* La marca de la categoría abierta: una barra de acento a la izquierda. */
+.category:selected {
+  -fx-background-color: -surface-3, -accent-ink, -surface-3;
+  -fx-background-insets: 0, 8 0 8 0, 0 0 0 3;
+  -fx-background-radius: 7, 2, 0 7 7 0;
+  -fx-text-fill: -text-0;
+}
+
+.category:pressed {
+  -fx-translate-y: 0;
+}
+
+.page-title {
+  -fx-font-size: 17px;
+  -fx-padding: 0 0 4 0;
+}
+
+/* Selector de color: hereda la forma de los campos; se oculta el texto hexadecimal
+   y queda solo la muestra, que enseña también la translucidez. */
+.color-picker {
+  -fx-color-label-visible: false;
+}
+
+.color-picker:hover {
+  -fx-background-color: -surface-3;
+  -fx-border-color: -line-strong;
+}
+
+.color-picker .color-picker-label .picker-color-rect {
+  -fx-stroke: -line;
+  -fx-stroke-width: 1;
+}
+
+/* La paleta emergente hereda la hoja de la ventana propietaria: se viste de oscuro. */
+.color-palette {
+  -fx-background-color: -surface-0;
+  -fx-background-radius: 10;
+  -fx-border-color: -line;
+  -fx-border-radius: 10;
+  -fx-border-width: 1;
+  -fx-padding: 8;
+  -fx-effect: dropshadow(three-pass-box, -popup-shadow, 14, 0, 0, 5);
+}
+
+.color-palette .color-picker-grid .color-square {
+  -fx-padding: 1;
+  -fx-border-color: transparent;
+}
+
+.color-palette .color-picker-grid .color-square:hover,
+.color-palette .color-picker-grid .color-square:focused {
+  -fx-border-color: -text-0;
+}
+
+.color-palette .hyperlink {
+  -fx-text-fill: -accent-ink;
+  -fx-font-family: "DM Sans SemiBold";
+  -fx-border-color: transparent;
+}
+
+.color-palette .separator .line {
+  -fx-border-color: -line;
+}
+
+/* Barras de desplazamiento de las tablas del informe: se ven sobre el fondo oscuro, sin botones de flecha */
+.data-table .scroll-bar {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+}
+
+.data-table .scroll-bar:vertical { -fx-pref-width: 12px; }
+
+.data-table .scroll-bar:horizontal { -fx-pref-height: 12px; }
+
+.data-table .scroll-bar .track {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+}
+
+.data-table .scroll-bar .thumb {
+  -fx-background-color: -table-thumb;
+  -fx-background-radius: 6;
+  -fx-background-insets: 2;
+}
+
+.data-table .scroll-bar .thumb:hover,
+.data-table .scroll-bar .thumb:pressed {
+  -fx-background-color: -table-thumb-hover;
+}
+
+.data-table .scroll-bar .increment-button,
+.data-table .scroll-bar .decrement-button {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+  -fx-pref-width: 0;
+  -fx-pref-height: 0;
+}
+
+.data-table .scroll-bar .increment-arrow,
+.data-table .scroll-bar .decrement-arrow {
+  -fx-shape: " ";
+  -fx-padding: 0;
+}
+
+/* El botón de elegir columnas, a la derecha de la cabecera. */
+.data-table .show-hide-columns-button {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent transparent -line transparent;
+  -fx-cursor: hand;
+}
+
+.data-table .show-hide-columns-button .show-hide-column-image {
+  -fx-background-color: -text-1;
+}
+
+.data-table .corner {
+  -fx-background-color: transparent;
+}
+
+/* Un selector con un valor que no vale (p. ej. una regla sin condición) */
+.combo-box.invalid {
+  -fx-border-color: -err;
+  -fx-border-radius: 4;
+}
+
+.date-picker-popup {
+  -fx-background-color: -surface-0;
+  -fx-border-color: -line;
+  -fx-text-fill: -text-0;
+}
+
+.date-picker-popup > .month-year-pane {
+  -fx-background-color: -surface-0;
+}
+
+.date-picker-popup .spinner .label {
+  -fx-text-fill: -text-0;
+}
+
+.date-picker-popup .spinner .button {
+  -fx-background-color: transparent;
+}
+
+.date-picker-popup .spinner .button .left-arrow,
+.date-picker-popup .spinner .button .right-arrow {
+  -fx-background-color: -text-1;
+}
+
+.date-picker-popup > * > .calendar-grid {
+  -fx-background-color: -surface-1;
+}
+
+.date-picker-popup .day-name-cell {
+  -fx-background-color: -surface-1;
+  -fx-text-fill: -text-2;
+}
+
+.date-picker-popup .date-cell {
+  -fx-background-color: -surface-1;
+  -fx-text-fill: -text-0;
+}
+
+.date-picker-popup .date-cell:hover,
+.date-picker-popup .date-cell:focused {
+  -fx-background-color: -surface-3;
+}
+
+.date-picker-popup .date-cell.today {
+  -fx-border-color: -accent-ink;
+  -fx-border-width: 1;
+}
+
+.date-picker-popup .date-cell.selected {
+  -fx-background-color: -accent-tint-strong;
+  -fx-text-fill: -accent-text;
+}
+
+.date-picker-popup .date-cell.previous-month,
+.date-picker-popup .date-cell.next-month,
+.date-picker-popup .date-cell:disabled {
+  -fx-text-fill: -text-2;
+  -fx-opacity: 0.6;
+}
+
+/* --------------- Gráfica de banda (RangeChart) y tarjeta de medida (StatCard) --------------- */
+
+.range-axis { -fx-stroke: -line; }
+
+.range-band {
+  -fx-fill: -series-0;
+  -fx-stroke: transparent;
+  -fx-opacity: 0.2;
+}
+
+.range-average {
+  -fx-fill: transparent;
+  -fx-stroke: -series-0;
+  -fx-stroke-width: 1.5;
+  -fx-stroke-line-join: round;
+}
+
+/* Las gráficas que miden otra cosa toman otro color de la paleta */
+.range-chart.info .range-band { -fx-fill: -info; }
+.range-chart.info .range-average { -fx-stroke: -info; }
+.range-chart.warm .range-band { -fx-fill: -warn; }
+.range-chart.warm .range-average { -fx-stroke: -warn; }
+
+/* El período con el que se compara */
+.range-before {
+  -fx-fill: transparent;
+  -fx-stroke: -text-1;
+  -fx-stroke-width: 1.5;
+  -fx-stroke-dash-array: 5 4;
+}
+
+.range-limit {
+  -fx-stroke: -warn;
+  -fx-stroke-dash-array: 3 3;
+  -fx-opacity: 0.7;
+}
+
+.range-mark {
+  -fx-fill: -err;
+  -fx-opacity: 0.28;
+}
+
+.range-cursor {
+  -fx-stroke: -text-1;
+  -fx-stroke-dash-array: 3 3;
+}
+
+.range-cursor-dot { -fx-fill: -text-0; }
+
+.range-chart .range-label {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 10.5px;
+}
+
+.range-tip {
+  -fx-background-color: -surface-0;
+  -fx-background-radius: 6;
+  -fx-border-color: -line;
+  -fx-border-radius: 6;
+  -fx-padding: 5 9;
+}
+
+.range-tip .range-tip-time {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 11px;
+}
+
+.range-tip .range-tip-value { -fx-font-size: 12px; }
+
+.stat-title {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans Medium";
+  -fx-font-size: 12.5px;
+}
+
+.stat-caption {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 11px;
+}
+
+.stat-value { -fx-font-size: 13.5px; }
+
+.stat-value.average { -fx-text-fill: -accent-ink; }
+
+.stat-before {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 12px;
+}
+
+.stat-change { -fx-font-size: 12px; }
