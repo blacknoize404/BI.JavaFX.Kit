@@ -58,6 +58,8 @@ class KitTest {
             used.addAll(names(values.group(1), "(?<![\\w-])(-(?!fx-)[a-z][\\w-]*)"));
         }
         used.removeAll(dark);
+        // Y los que la propia hoja da a un gráfico para que se puedan cambiar
+        used.removeAll(names(css(Kit.STYLESHEET), "(?m)^\\s*(-(?!fx-)[\\w-]+)\\s*:"));
         assertTrue(used.isEmpty(), "sin definir: " + used);
 
     }

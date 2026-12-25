@@ -1017,8 +1017,7 @@
 }
 
 .range-mark {
-  -fx-fill: -err;
-  -fx-opacity: 0.28;
+  -fx-fill: -err-tint;
 }
 
 .range-cursor {
@@ -1073,3 +1072,107 @@
 }
 
 .stat-change { -fx-font-size: 12px; }
+
+/* --------------- Mini gráficos (Sparkline) --------------- */
+.sparkline {
+  -spark-0: -series-0;
+  -spark-1: -info;
+  -spark-2: -warn;
+}
+
+/* Bajada y subida */
+.sparkline.transfer {
+  -spark-0: -info;
+  -spark-1: -warn;
+}
+
+.spark-base { -fx-stroke: -line; }
+
+.spark-limit {
+  -fx-stroke: -warn;
+  -fx-stroke-dash-array: 3 3;
+  -fx-opacity: 0.7;
+}
+
+.spark-mark {
+  -fx-stroke: -err-tint;
+  -fx-stroke-width: 2;
+}
+
+.spark-line.series0 { -fx-stroke: -spark-0; }
+.spark-line.series1 { -fx-stroke: -spark-1; }
+.spark-line.series2 { -fx-stroke: -spark-2; }
+.spark-area.series0 { -fx-fill: -spark-0; }
+.spark-area.series1 { -fx-fill: -spark-1; }
+.spark-area.series2 { -fx-fill: -spark-2; }
+
+/* --------------- Barras apiladas (StackedBars) --------------- */
+.stacked-bars {
+  -bars-0: -info;
+  -bars-1: -warn;
+  -bars-2: -series-0;
+  -bars-3: -series-3;
+}
+
+.stacked-bars .chart {
+  -fx-padding: 2px;
+  -fx-background-color: transparent;
+  -fx-horizontal-grid-lines-visible: true;
+  -fx-vertical-grid-lines-visible: true;
+  -fx-horizontal-zero-line-visible: false;
+  -fx-vertical-zero-line-visible: false;
+  -fx-alternative-row-fill-visible: false;
+  -fx-alternative-column-fill-visible: false;
+}
+
+.stacked-bars .chart-plot-background { -fx-background-color: transparent; }
+
+.stacked-bars .chart-vertical-grid-lines,
+.stacked-bars .chart-horizontal-grid-lines {
+  -fx-stroke: -grid-line;
+}
+
+.stacked-bars .axis {
+  -fx-tick-label-fill: -text-1;
+  -fx-tick-length: 4px;
+  -fx-tick-label-font: 9.5 "DM Sans";
+}
+
+.stacked-bars .axis:bottom .axis-tick-mark,
+.stacked-bars .axis:left .axis-tick-mark {
+  -fx-stroke: -line;
+}
+
+.stacked-bars.ranking .axis:left {
+  -fx-tick-label-font: 9 "DM Sans";
+  /* El eje oculta una etiqueta si no le cabe con este hueco: pequeño para que salgan todas */
+  -fx-tick-label-gap: 1;
+}
+
+.stacked-bars .chart-bar {
+  -fx-background-insets: 0;
+  -fx-background-radius: 0;
+}
+
+.stacked-bars .chart-bar:hover { -fx-opacity: 0.8; }
+
+.stacked-bars .default-color0.chart-bar { -fx-bar-fill: -bars-0; }
+.stacked-bars .default-color1.chart-bar { -fx-bar-fill: -bars-1; }
+.stacked-bars .default-color2.chart-bar { -fx-bar-fill: -bars-2; }
+.stacked-bars .default-color3.chart-bar { -fx-bar-fill: -bars-3; }
+
+.stacked-bars .chart-legend {
+  -fx-background-color: transparent;
+  -fx-padding: 0;
+}
+
+.stacked-bars .chart-legend-item {
+  -fx-text-fill: -text-1;
+  -fx-font-family: "DM Sans";
+  -fx-font-size: 11px;
+}
+
+.stacked-bars .default-color0.chart-legend-item-symbol { -fx-background-color: -bars-0; }
+.stacked-bars .default-color1.chart-legend-item-symbol { -fx-background-color: -bars-1; }
+.stacked-bars .default-color2.chart-legend-item-symbol { -fx-background-color: -bars-2; }
+.stacked-bars .default-color3.chart-legend-item-symbol { -fx-background-color: -bars-3; }

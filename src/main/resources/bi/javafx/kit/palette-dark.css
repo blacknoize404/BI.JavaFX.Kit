@@ -33,6 +33,7 @@
   -ok: #7AC943;
   -warn: #FBB03B;
   -err: #ef5a5f;
+  -err-tint: rgba(239, 90, 95, 0.45);   /* franjas de fallo; su intensidad depende de cuántos hubo */
   -info: #3FA9F5;
   -accent-ink: #7AC943;          /* el verde de marca usado como texto o glifo */
   -danger-fill: #e5484d;         /* relleno rojo con texto oscuro encima */

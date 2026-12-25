@@ -33,6 +33,7 @@
   -ok: #2b7330;
   -warn: #9a5400;
   -err: #c62828;
+  -err-tint: rgba(198, 40, 40, 0.38);   /* franjas de fallo; su intensidad depende de cuántos hubo */
   -info: #1565c0;
   -accent-ink: #2b7330;
   -danger-fill: #e5484d;

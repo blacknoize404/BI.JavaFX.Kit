@@ -25,7 +25,7 @@ class RangeChartTest {
     }
 
     private static RangeChart.Point failed(long minute) {
-        return new RangeChart.Point(minute * MINUTE, 0, Double.NaN, 0, true, "60 de 60 sin respuesta");
+        return new RangeChart.Point(minute * MINUTE, 0, Double.NaN, 0, 1, "60 de 60 sin respuesta");
     }
 
     /** De 0 a 9 y de 40 a 49: media hora sin medir entre medias. */
@@ -125,6 +125,29 @@ class RangeChartTest {
             chart.hover(250);
         });
         assertTrue(chart.cursorText().endsWith("Antes (5'): 20 ms"), chart.cursorText());
+
+    }
+
+    /** Más fallos, más intensa la marca; uno entre cientos se ve, pero tenue. */
+    @Test
+    void theMarkIsStrongerTheMoreItStandsFor() throws Exception {
+
+        double lone = RangeChart.markStrength(1 / 360.0);
+        assertEquals(0, RangeChart.markStrength(0));
+        assertEquals(1, RangeChart.markStrength(1), 1e-9);
+        assertTrue(lone > 0.2 && lone < 0.3, "lone " + lone);
+        assertTrue(RangeChart.markStrength(0.1) > lone && RangeChart.markStrength(0.5) > RangeChart.markStrength(0.1));
+
+        List<RangeChart.Point> points = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            points.add(new RangeChart.Point(i * MINUTE + MINUTE / 2, 5, 10, 15, i < 3 ? 0.02 : 1, null));
+        }
+        RangeChart chart = laidOut(new RangeChart.Series(0, 6 * MINUTE, MINUTE, points), null);
+        // Las tres flojas se juntan en una franja y las tres fuertes en otra, pegadas y sin solaparse
+        List<javafx.scene.shape.Rectangle> bands = Fx.call(chart::markBands);
+        assertEquals(2, bands.size());
+        assertTrue(bands.get(0).getOpacity() < bands.get(1).getOpacity());
+        assertEquals(bands.get(0).getX() + bands.get(0).getWidth(), bands.get(1).getX(), 1e-9);
 
     }
 

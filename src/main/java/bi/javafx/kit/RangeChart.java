@@ -46,13 +46,18 @@ public final class RangeChart extends Region {
      * @param low     el mínimo
      * @param average la media, o {@code NaN} si no se obtuvo ningún valor
      * @param high    el máximo
-     * @param marked  si se señala (p. ej. porque hubo fallos)
+     * @param share   qué parte de la franja se señala, de 0 (nada) a 1 (toda): p. ej. los fallos sobre los intentos.
+     *                Cuanto mayor, más intensa la marca
      * @param detail  una línea más para la lectura del cursor, o null
      */
-    public record Point(long time, double low, double average, double high, boolean marked, String detail) {
+    public record Point(long time, double low, double average, double high, double share, String detail) {
 
         public Point(long time, double low, double average, double high) {
-            this(time, low, average, high, false, null);
+            this(time, low, average, high, 0, null);
+        }
+
+        boolean marked() {
+            return share > 0;
         }
 
         boolean hasValue() {
@@ -345,42 +350,58 @@ public final class RangeChart extends Region {
     }
 
     private static Point moved(Point point, long by) {
-        return new Point(point.time() + by, point.low(), point.average(), point.high(), point.marked(), point.detail());
+        return new Point(point.time() + by, point.low(), point.average(), point.high(), point.share(), point.detail());
+    }
+
+    /**
+     * La intensidad de una marca, de 0 a 1, según la parte señalada. Crece deprisa al principio: un fallo entre cientos
+     * tiene que verse, tenue, y aún queda margen para distinguir un rato malo de una caída entera.
+     */
+    public static double markStrength(double share) {
+        return share <= 0 ? 0 : 0.2 + 0.8 * Math.pow(Math.min(1, share), 0.7);
     }
 
     private void drawMarks(double height) {
 
-        double wide = Math.max(2, x(series.from() + series.step()));
         Rectangle last = null;
         for (Point point : series.points()) {
             if (!point.marked()) {
                 continue;
             }
+            double strength = Math.round(markStrength(point.share()) * 20) / 20.0;
             if (markStyle == Marks.DOTS) {
                 Circle dot = styled(new Circle(x(point.time()), point.hasValue() ? y(point.high()) : height - 5, 3.5), "range-mark");
-                paint(dot);
+                // Un punto es pequeño: por debajo de esto no se vería
+                paint(dot, Math.max(0.5, strength));
                 marks.getChildren().add(dot);
                 continue;
             }
-            double start = x(point.time()) - wide / 2;
-            if (last != null && start - (last.getX() + last.getWidth()) < 1) {
-                // Franjas seguidas: una sola, sin rayas entre medias
-                last.setWidth(start + wide - last.getX());
+            // En píxeles enteros: dos franjas seguidas comparten borde, sin una raya entre medias
+            double start = Math.round(x(point.time() - series.step() / 2.0));
+            double end = Math.max(start + 2, Math.round(x(point.time() + series.step() / 2.0)));
+            if (last != null && start <= last.getX() + last.getWidth() && last.getUserData().equals(strength)) {
+                last.setWidth(end - last.getX());
                 continue;
             }
-            last = styled(new Rectangle(start, 0, wide, height), "range-mark");
-            paint(last);
+            if (last != null) {
+                start = Math.max(start, last.getX() + last.getWidth());
+            }
+            last = styled(new Rectangle(start, 0, Math.max(1, end - start), height), "range-mark");
+            last.setUserData(strength);
+            paint(last, strength);
             marks.getChildren().add(last);
         }
 
     }
 
-    private void paint(javafx.scene.shape.Shape mark) {
+    /** El color elegido (o el de la hoja), con la intensidad encima de la transparencia que ya tenga. */
+    private void paint(javafx.scene.shape.Shape mark, double strength) {
         if (markPaint != null) {
             // En línea: manda sobre la hoja de estilos, que trae el color por defecto
             mark.getStyleClass().remove("range-mark");
             mark.setFill(markPaint);
         }
+        mark.setOpacity(strength);
     }
 
     /** La primera hora a la izquierda, la última (o «ahora») a la derecha y, si hay sitio, unas cuantas entre medias. */
@@ -478,6 +499,10 @@ public final class RangeChart extends Region {
     /** Los trazos de la línea de la media: uno por tramo sin huecos. */
     long averageStrokes() {
         return average.getElements().stream().filter(MoveTo.class::isInstance).count();
+    }
+
+    List<Rectangle> markBands() {
+        return marks.getChildren().stream().filter(Rectangle.class::isInstance).map(Rectangle.class::cast).toList();
     }
 
     int markCount() {

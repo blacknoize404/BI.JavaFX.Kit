@@ -24,12 +24,16 @@ a window with its own frame `shell`, `shell-bar`, `caption-button`, `sidebar`, `
 
 - **`RangeChart`**: a measure over time, as a band from the minimum to the maximum of each slot with the average on top.
   **Where nothing was measured the line stops and the space stays blank**, instead of joining both ends with values that
-  nobody measured. A slot that was tried and failed (`NaN` average) also cuts the line and can be marked. It can draw
+  nobody measured. A slot that was tried and failed (`NaN` average) also cuts the line. Slots can be marked, and the mark is stronger the larger the share of the slot it stands for: a lone failure is faint, a full outage is not. It can draw
   another period dashed over the same hours, and the cursor snaps to real data.
 - **`GapAreaChart`** and **`GapLineChart`**: JavaFX's `AreaChart` and `LineChart`, used the same way (also from FXML),
   that cut the line where two points of a series are further apart than `gap` (in X axis units). Each stretch is filled
   down to the base on its own, so the time in between stays blank. With `gap` at zero they behave like the originals.
 - **`StatCard`**: the card of a measure, with its minimum, average and maximum, the comparison line and its chart.
+- **`Sparkline`**: a small chart without axes for a card, a panel or a bar: one or more lines on the same scale, filled or
+  not, with a dashed limit and marks. It breaks at gaps and failures too. Colours come from the theme or from `setPaints`.
+- **`StackedBars`**: bars made of several parts, upright over time or, with `horizontal`, a ranking with the first on top.
+  A bar without values keeps its empty slot. Also from FXML.
 
 ```java
 StatCard card = new StatCard("Latency", "Min", "Average", "Max");
