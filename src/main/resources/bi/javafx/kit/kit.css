@@ -365,8 +365,10 @@
   -fx-pref-height: 44;
 }
 
+/* La esquina del logo mide lo mismo que la barra lateral. Con 20 px a la izquierda, el isotipo de 24 px queda
+   centrado en la columna de los iconos (x = 32) y no se mueve al abrir o cerrar la barra. */
 .brand {
-  -fx-padding: 0 0 0 16;
+  -fx-padding: 0 0 0 20;
 }
 
 .view-title {
@@ -440,6 +442,8 @@
   -fx-stroke: white;
 }
 
+/* Barra lateral común (NORMA-barra-lateral.md): 64 px recogida y 196 abierta; elementos de 40 px con 2 px entre
+   ellos; con 8 px de la barra y 14 del elemento, el icono de 20 px queda centrado en x = 32. */
 .sidebar {
   -fx-padding: 0 8 8 8;
 }
@@ -449,9 +453,9 @@
 }
 
 .nav-item {
-  -fx-min-height: 36;
-  -fx-pref-height: 38;
-  -fx-padding: 0 12;
+  -fx-min-height: 40;
+  -fx-pref-height: 40;
+  -fx-padding: 0 14;
   -fx-graphic-text-gap: 12;
   -fx-background-color: transparent;
   -fx-background-radius: 7;
@@ -488,7 +492,7 @@
 .nav-icon {
   -fx-fill: transparent;
   -fx-stroke: -text-1;
-  -fx-stroke-width: 1.4;
+  -fx-stroke-width: 1.5;
   -fx-stroke-line-cap: round;
   -fx-stroke-line-join: round;
 }
