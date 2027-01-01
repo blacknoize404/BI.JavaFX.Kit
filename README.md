@@ -26,6 +26,10 @@ a window with its own frame `shell`, `shell-bar`, `caption-button`, `sidebar`, `
   **Where nothing was measured the line stops and the space stays blank**, instead of joining both ends with values that
   nobody measured. A slot that was tried and failed (`NaN` average) also cuts the line. Slots can be marked, and the mark is stronger the larger the share of the slot it stands for: a lone failure is faint, a full outage is not. It can draw
   another period dashed over the same hours, and the cursor snaps to real data.
+  Other measures can go over it as plain lines (`setLines`), and the cursor puts a dot on every line it crosses. In
+  compact mode (`setCompact`) it drops the hours and the maximum and shows the reading as a tooltip, for widgets and
+  cards. A chart that moves on its own can scroll what is drawn without redrawing it (`scrollTo`), and keep its scale
+  unless something does not fit or much room is left over (`setStableScale`).
 - **`GapAreaChart`** and **`GapLineChart`**: JavaFX's `AreaChart` and `LineChart`, used the same way (also from FXML),
   that cut the line where two points of a series are further apart than `gap` (in X axis units). Each stretch is filled
   down to the base on its own, so the time in between stays blank. With `gap` at zero they behave like the originals.

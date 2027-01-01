@@ -1014,6 +1014,14 @@
   -fx-stroke-dash-array: 5 4;
 }
 
+/* Otra medida como una línea (otro host, la subida); el color, si no se da, el secundario */
+.range-line {
+  -fx-fill: transparent;
+  -fx-stroke: -text-2;
+  -fx-stroke-width: 1.4;
+  -fx-stroke-line-join: round;
+}
+
 .range-limit {
   -fx-stroke: -warn;
   -fx-stroke-dash-array: 3 3;
@@ -1043,6 +1051,18 @@
   -fx-border-color: -line;
   -fx-border-radius: 6;
   -fx-padding: 5 9;
+}
+
+/* La lectura del cursor de un gráfico compacto, en un globo (no cabe dentro del gráfico) */
+.tooltip.range-compact-tip {
+  -fx-background-color: -surface-0;
+  -fx-background-radius: 6;
+  -fx-border-color: -line;
+  -fx-border-radius: 6;
+  -fx-padding: 5 9;
+  -fx-text-fill: -text-0;
+  -fx-font-size: 12px;
+  -fx-effect: null;
 }
 
 .range-tip .range-tip-time {

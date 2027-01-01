@@ -116,6 +116,15 @@ public final class RangeChart extends Region {
     }
 
     /** Cómo se señalan los puntos marcados. */
+    /**
+     * Otra medida dibujada como una línea encima, sin banda: otro host, o la subida bajo la bajada. Se corta en los
+     * huecos igual que la principal.
+     *
+     * @param name para la lectura del cursor
+     */
+    public record Overlay(String name, Series series, Paint paint) {
+    }
+
     public enum Marks {
         /** Una franja de arriba abajo, del ancho de lo que duró. */
         BANDS,
@@ -138,11 +147,26 @@ public final class RangeChart extends Region {
     private final Label tipDetail = styled(new Label(), "range-tip-time");
     private final Label tipBefore = styled(new Label(), "range-tip-time");
     private final VBox tip = styled(new VBox(tipTime, tipValue, tipDetail, tipBefore), "range-tip");
-    private final Group plot = new Group(marks, band, average, before, limit, axis, cursor, cursorDot);
+    /** Las líneas de las otras medidas, debajo de la media principal. */
+    private final Group lineGroup = new Group();
+    /** Un punto del cursor sobre cada línea de las otras medidas, del color de su línea. */
+    private final Group lineDots = new Group();
+    /**
+     * Lo que depende de la hora: se dibuja una vez por cada dato nuevo y, para desplazar el tramo, solo se mueve entero
+     * ({@link #scrollTo}), sin volver a calcular nada. Así un gráfico que avanza solo apenas gasta.
+     */
+    private final Group timeline = new Group(marks, band, lineGroup, average, before, cursor, lineDots, cursorDot);
+    private final Group plot = new Group(timeline, limit, axis);
+    /** El tramo que se ve ahora (cambia con {@link #scrollTo} sin redibujar). */
+    private long viewFrom;
+    private long viewTo;
+    /** El segundo de las horas escritas debajo: se reescriben como mucho una vez por segundo. */
+    private long ticksSecond = Long.MIN_VALUE;
     private final Rectangle clip = new Rectangle();
 
     private Series series;
     private Series compared;
+    private List<Overlay> lines = List.of();
     private Marks markStyle = Marks.BANDS;
     private Paint markPaint;
     private double fixedMaximum = Double.NaN;
@@ -151,6 +175,11 @@ public final class RangeChart extends Region {
     private LongFunction<String> timeFormat = time -> "";
     private String endLabel;
     private String beforeCaption = "";
+    /** Sin horas ni máximo escritos: para tarjetas y widgets pequeños, donde el gráfico ocupa todo su alto. */
+    private boolean compact;
+    /** La escala solo cambia cuando hace falta de verdad (para los gráficos que se desplazan solos). */
+    private boolean stableScale;
+    private javafx.scene.control.Tooltip compactTip;
     /** El punto bajo el cursor, por si los datos cambian con el ratón quieto. */
     private double hoverX = Double.NaN;
 
@@ -191,6 +220,16 @@ public final class RangeChart extends Region {
     public void setData(Series series, Series compared) {
         this.series = series;
         this.compared = compared;
+        if (series != null) {
+            viewFrom = series.from();
+            viewTo = series.to();
+        }
+        requestLayout();
+    }
+
+    /** Las otras medidas que se dibujan como líneas encima (pueden estar vacías). */
+    public void setLines(List<Overlay> value) {
+        lines = value == null ? List.of() : List.copyOf(value);
         requestLayout();
     }
 
@@ -226,10 +265,70 @@ public final class RangeChart extends Region {
         requestLayout();
     }
 
+    /**
+     * Modo compacto: sin las horas de abajo ni el máximo de arriba, y el gráfico ocupa todo el alto. Para tarjetas y
+     * widgets pequeños; el cursor sigue diciendo la hora y el valor.
+     */
+    public void setCompact(boolean value) {
+        compact = value;
+        if (compact) {
+            setMinSize(0, 16);
+            // La lectura del cursor no cabe dentro de un gráfico tan bajo: va en un globo, que puede salir de la ventana
+            if (compactTip == null) {
+                compactTip = new javafx.scene.control.Tooltip();
+                compactTip.setShowDelay(javafx.util.Duration.millis(120));
+                compactTip.setHideDelay(javafx.util.Duration.ZERO);
+                compactTip.getStyleClass().add("range-compact-tip");
+            }
+            javafx.scene.control.Tooltip.install(this, compactTip);
+        } else if (compactTip != null) {
+            javafx.scene.control.Tooltip.uninstall(this, compactTip);
+        }
+        requestLayout();
+    }
+
+    public boolean isCompact() {
+        return compact;
+    }
+
+    /**
+     * Con la escala estable, el máximo del eje sube en cuanto un valor no cabe, pero solo baja cuando sobra mucho (más
+     * de la mitad): un gráfico que se desplaza solo no cambia de escala con cada dato que entra o sale.
+     */
+    public void setStableScale(boolean value) {
+        stableScale = value;
+        requestLayout();
+    }
+
+    /**
+     * Desplaza el tramo visible sin volver a dibujar: mueve lo ya dibujado. El tramo tiene que medir lo mismo que el de
+     * los datos (los de {@link #setData}); si no, se redibuja entero.
+     */
+    public void scrollTo(long from, long to) {
+
+        if (series == null || getWidth() <= 0 || to - from != series.to() - series.from()) {
+            viewFrom = from;
+            viewTo = to;
+            requestLayout();
+            return;
+        }
+        viewFrom = from;
+        viewTo = to;
+        timeline.setTranslateX(-(from - series.from()) / (double) (series.to() - series.from()) * getWidth());
+        if (!compact && from / 1000 != ticksSecond) {
+            ticksSecond = from / 1000;
+            layoutTicks(getWidth(), plotHeight());
+        }
+        if (!Double.isNaN(hoverX)) {
+            showCursor(hoverX);
+        }
+
+    }
+
     // ------------------------------------------------------------------ dibujo
 
     private double plotHeight() {
-        return Math.max(1, getHeight() - TICKS_HEIGHT);
+        return Math.max(1, getHeight() - (compact ? 0 : TICKS_HEIGHT));
     }
 
     private double x(double time) {
@@ -256,17 +355,64 @@ public final class RangeChart extends Region {
         band.getElements().clear();
         average.getElements().clear();
         before.getElements().clear();
-        marks.getChildren().clear();
-        maximum.setVisible(series != null && series.points().stream().anyMatch(Point::hasValue));
+        // Las líneas y las marcas se reutilizan entre pintadas: crearlas cada vez las dejaba un fotograma sin estilo
+        // (negras o sin color) y, en un gráfico que se desplaza solo, parpadeaban
+        usedMarks = 0;
+        maximum.setVisible(!compact && series != null && series.points().stream().anyMatch(Point::hasValue));
         limit.setVisible(false);
         if (series == null || width <= 0) {
             ticks.forEach(tick -> tick.setVisible(false));
             hideCursor();
+            trimPool(lineGroup, 0);
+            trimPool(marks, 0);
             return;
         }
 
-        top.set(scale());
+        // Se dibuja con el tramo de los datos; un desplazamiento posterior solo mueve lo dibujado
+        long span = series.to() - series.from();
+        if (viewTo - viewFrom != span) {
+            viewFrom = series.from();
+            viewTo = series.to();
+        }
+        timeline.setTranslateX(-(viewFrom - series.from()) / (double) Math.max(1, span) * width);
+        ticksSecond = viewFrom / 1000;
+        double target = scale();
+        if (stableScale && top.get() > 0 && target <= top.get() && target >= top.get() * 0.5) {
+            // Cabe y no sobra tanto: la escala se queda como está
+        } else {
+            top.set(target);
+        }
         drawMarks(height);
+        trimPool(marks, usedMarks);
+        for (int i = 0; i < lines.size(); i++) {
+            Overlay line = lines.get(i);
+            Path path;
+            if (i < lineGroup.getChildren().size()) {
+                path = (Path) lineGroup.getChildren().get(i);
+                path.getElements().clear();
+            } else {
+                path = styled(new Path(), "range-line");
+                path.setFill(null);
+                lineGroup.getChildren().add(path);
+            }
+            // En línea, no con setStroke: la regla .range-line de la hoja mandaría sobre el color elegido
+            if (line.paint() instanceof javafx.scene.paint.Color color) {
+                String style = String.format(Locale.ROOT, "-fx-stroke: rgba(%d, %d, %d, %.3f);", Math.round(color.getRed() * 255),
+                        Math.round(color.getGreen() * 255), Math.round(color.getBlue() * 255), color.getOpacity());
+                if (!style.equals(path.getStyle())) {
+                    path.setStyle(style);
+                }
+            } else if (line.paint() != null) {
+                path.getStyleClass().remove("range-line");
+                path.setStrokeWidth(1.4);
+                path.setStroke(line.paint());
+            }
+            for (List<Point> segment : line.series().segments()) {
+                trace(path, segment, line.series().step(), 0);
+            }
+            path.applyCss();
+        }
+        trimPool(lineGroup, lines.size());
         for (List<Point> segment : series.segments()) {
             draw(segment, series.step());
         }
@@ -289,7 +435,11 @@ public final class RangeChart extends Region {
         maximum.applyCss();
         maximum.autosize();
         maximum.relocate(2, 0);
-        layoutTicks(width, height);
+        if (compact) {
+            ticks.forEach(tick -> tick.setVisible(false));
+        } else {
+            layoutTicks(width, height);
+        }
         if (Double.isNaN(hoverX)) {
             hideCursor();
         } else {
@@ -306,6 +456,9 @@ public final class RangeChart extends Region {
         double high = series.points().stream().filter(Point::hasValue).mapToDouble(Point::high).max().orElse(0);
         if (compared != null) {
             high = Math.max(high, compared.points().stream().filter(Point::hasValue).mapToDouble(Point::average).max().orElse(0));
+        }
+        for (Overlay line : lines) {
+            high = Math.max(high, line.series().points().stream().filter(Point::hasValue).mapToDouble(Point::high).max().orElse(0));
         }
         return high <= 0 ? 1 : high * 1.1;
 
@@ -373,7 +526,13 @@ public final class RangeChart extends Region {
                 Circle dot = styled(new Circle(x(point.time()), point.hasValue() ? y(point.high()) : height - 5, 3.5), "range-mark");
                 // Un punto es pequeño: por debajo de esto no se vería
                 paint(dot, Math.max(0.5, strength));
-                marks.getChildren().add(dot);
+                if (usedMarks < marks.getChildren().size()) {
+                    marks.getChildren().set(usedMarks, dot);
+                } else {
+                    marks.getChildren().add(dot);
+                }
+                usedMarks++;
+                dot.applyCss();
                 continue;
             }
             // En píxeles enteros: dos franjas seguidas comparten borde, sin una raya entre medias
@@ -386,12 +545,37 @@ public final class RangeChart extends Region {
             if (last != null) {
                 start = Math.max(start, last.getX() + last.getWidth());
             }
-            last = styled(new Rectangle(start, 0, Math.max(1, end - start), height), "range-mark");
+            if (usedMarks < marks.getChildren().size() && marks.getChildren().get(usedMarks) instanceof Rectangle reused) {
+                last = reused;
+                last.setX(start);
+                last.setY(0);
+                last.setWidth(Math.max(1, end - start));
+                last.setHeight(height);
+                last.setVisible(true);
+            } else {
+                last = styled(new Rectangle(start, 0, Math.max(1, end - start), height), "range-mark");
+                if (usedMarks < marks.getChildren().size()) {
+                    marks.getChildren().set(usedMarks, last);
+                } else {
+                    marks.getChildren().add(last);
+                }
+            }
+            usedMarks++;
             last.setUserData(strength);
             paint(last, strength);
-            marks.getChildren().add(last);
+            last.applyCss();
         }
 
+    }
+
+    /** Cuántas marcas del grupo se usan en esta pintada; las demás se quitan al final. */
+    private int usedMarks;
+
+    /** Deja en el grupo solo los primeros {@code used} nodos. */
+    private static void trimPool(Group group, int used) {
+        if (group.getChildren().size() > used) {
+            group.getChildren().remove(used, group.getChildren().size());
+        }
     }
 
     /** El color elegido (o el de la hoja), con la intensidad encima de la transparencia que ya tenga. */
@@ -400,6 +584,8 @@ public final class RangeChart extends Region {
             // En línea: manda sobre la hoja de estilos, que trae el color por defecto
             mark.getStyleClass().remove("range-mark");
             mark.setFill(markPaint);
+        } else if (!mark.getStyleClass().contains("range-mark")) {
+            mark.getStyleClass().add("range-mark");
         }
         mark.setOpacity(strength);
     }
@@ -414,7 +600,7 @@ public final class RangeChart extends Region {
             if (i > parts) {
                 continue;
             }
-            long time = series.from() + (series.to() - series.from()) * i / parts;
+            long time = viewFrom + (viewTo - viewFrom) * i / parts;
             tick.setText(i == parts && endLabel != null ? endLabel : timeFormat.apply(time));
             tick.applyCss();
             tick.autosize();
@@ -435,6 +621,7 @@ public final class RangeChart extends Region {
     private void hideCursor() {
         cursor.setVisible(false);
         cursorDot.setVisible(false);
+        lineDots.getChildren().clear();
         tip.setVisible(false);
     }
 
@@ -445,7 +632,8 @@ public final class RangeChart extends Region {
             hideCursor();
             return;
         }
-        double time = series.from() + mouseX / getWidth() * (series.to() - series.from());
+        // Con el tramo desplazado, la hora bajo el ratón es la del tramo visible
+        double time = viewFrom + mouseX / getWidth() * (viewTo - viewFrom);
         Point point = series.at(time);
         if (point == null) {
             hideCursor();
@@ -462,17 +650,50 @@ public final class RangeChart extends Region {
             cursorDot.setCenterX(px);
             cursorDot.setCenterY(y(point.average()));
         }
+        // Donde el cursor corta cada una de las otras líneas, también un punto, del color de la línea
+        lineDots.getChildren().clear();
+        for (Overlay line : lines) {
+            Point at = line.series().at(point.time());
+            if (at == null || !at.hasValue()) {
+                continue;
+            }
+            Circle dot = styled(new Circle(px, y(at.average()), 3), "range-cursor-dot");
+            if (line.paint() instanceof javafx.scene.paint.Color color) {
+                dot.setStyle(String.format(Locale.ROOT, "-fx-fill: rgba(%d, %d, %d, %.3f);", Math.round(color.getRed() * 255),
+                        Math.round(color.getGreen() * 255), Math.round(color.getBlue() * 255), color.getOpacity()));
+            }
+            lineDots.getChildren().add(dot);
+        }
 
         tipTime.setText(timeFormat.apply(point.time()));
         text(tipValue, !point.hasValue() ? null : point.low() == point.high() ? valueFormat.apply(point.average())
                 : valueFormat.apply(point.low()) + "  ·  " + valueFormat.apply(point.average()) + "  ·  " + valueFormat.apply(point.high()));
         text(tipDetail, point.detail());
+        StringBuilder others = new StringBuilder();
+        for (Overlay line : lines) {
+            Point at = line.series().at(point.time());
+            if (at != null && at.hasValue()) {
+                others.append(others.isEmpty() ? "" : "\n").append(line.name()).append(": ").append(valueFormat.apply(at.average()));
+            }
+        }
+        if (!others.isEmpty()) {
+            tipDetail.setText(tipDetail.isVisible() && !tipDetail.getText().isEmpty() ? tipDetail.getText() + "\n" + others : others.toString());
+            tipDetail.setVisible(true);
+            tipDetail.setManaged(true);
+        }
         Point was = compared == null ? null : compared.at(point.time() - (series.to() - compared.to()));
         text(tipBefore, was == null || !was.hasValue() ? null
                 : beforeCaption + " (" + timeFormat.apply(was.time()) + "): " + valueFormat.apply(was.average()));
+        if (compact && compactTip != null) {
+            compactTip.setText(String.join("\n", tip.getChildren().stream().filter(javafx.scene.Node::isVisible)
+                    .map(node -> ((Label) node).getText()).filter(text -> !text.isEmpty()).toList()));
+            tip.setVisible(false);
+            return;
+        }
         tip.applyCss();
         tip.autosize();
-        double left = px + 10 + tip.getWidth() > getWidth() ? px - 10 - tip.getWidth() : px + 10;
+        double onScreen = px + timeline.getTranslateX();
+        double left = onScreen + 10 + tip.getWidth() > getWidth() ? onScreen - 10 - tip.getWidth() : onScreen + 10;
         tip.relocate(Math.max(0, left), 4);
         tip.setVisible(true);
 
@@ -486,6 +707,9 @@ public final class RangeChart extends Region {
 
     /** Lo que muestra el cursor, para las pruebas y los lectores de pantalla; vacío si no señala nada. */
     public String cursorText() {
+        if (compact && compactTip != null) {
+            return cursor.isVisible() ? compactTip.getText() : "";
+        }
         return tip.isVisible() ? String.join("\n", tip.getChildren().stream().filter(javafx.scene.Node::isVisible)
                 .map(node -> ((Label) node).getText()).toList()) : "";
     }
@@ -494,6 +718,16 @@ public final class RangeChart extends Region {
     void hover(double x) {
         hoverX = x;
         showCursor(x);
+    }
+
+    /** Cuánto está desplazado lo dibujado, en píxeles (para las pruebas). */
+    double timelineShift() {
+        return timeline.getTranslateX();
+    }
+
+    /** Los puntos del cursor sobre las otras líneas. */
+    int lineDotCount() {
+        return lineDots.getChildren().size();
     }
 
     /** Los trazos de la línea de la media: uno por tramo sin huecos. */

@@ -151,4 +151,73 @@ class RangeChartTest {
 
     }
 
+    @Test
+    void compactChartUsesItsWholeHeightAndStillReadsTheCursor() throws Exception {
+
+        String text = Fx.call(() -> {
+            RangeChart chart = new RangeChart();
+            chart.setCompact(true);
+            chart.setFormats(value -> Math.round(value) + " ms", time -> time / MINUTE + "'", "ahora");
+            chart.setData(withGap(), null);
+            Kit.style(new Scene(chart, 240, 30), true);
+            chart.applyCss();
+            chart.layout();
+            chart.hover(20);
+            return chart.cursorText();
+        });
+        assertTrue(text.contains("ms"), text);
+
+    }
+
+    @Test
+    void otherMeasuresAreLinesThatAlsoStopAtGapsAndShowInTheReading() throws Exception {
+
+        String text = Fx.call(() -> {
+            RangeChart chart = new RangeChart();
+            chart.setFormats(value -> Math.round(value) + " ms", time -> time / MINUTE + "'", "ahora");
+            chart.setData(withGap(), null);
+            chart.setLines(List.of(new RangeChart.Overlay("otro", withGap(), null)));
+            Kit.style(new Scene(chart, 500, 150), true);
+            chart.applyCss();
+            chart.layout();
+            chart.hover(20);
+            return chart.cursorText();
+        });
+        assertTrue(text.contains("otro: 50 ms"), text);
+        int dots = Fx.call(() -> {
+            RangeChart chart = new RangeChart();
+            chart.setData(withGap(), null);
+            chart.setLines(List.of(new RangeChart.Overlay("a", withGap(), javafx.scene.paint.Color.ORANGE),
+                    new RangeChart.Overlay("b", withGap(), null)));
+            Kit.style(new Scene(chart, 500, 150), true);
+            chart.applyCss();
+            chart.layout();
+            chart.hover(20);
+            return chart.lineDotCount();
+        });
+        assertEquals(2, dots, "a cursor dot on every line, not only the main one");
+
+    }
+
+    @Test
+    void scrollingMovesWhatIsDrawnWithoutRedrawing() throws Exception {
+
+        double[] result = Fx.call(() -> {
+            RangeChart chart = new RangeChart();
+            chart.setFormats(value -> Math.round(value) + " ms", time -> time / MINUTE + "'", "ahora");
+            chart.setData(withGap(), null);
+            Kit.style(new Scene(chart, 500, 150), true);
+            chart.applyCss();
+            chart.layout();
+            long strokes = chart.averageStrokes();
+            chart.scrollTo(5 * MINUTE, 55 * MINUTE);
+            boolean stillLaidOut = !chart.isNeedsLayout();
+            return new double[]{strokes, chart.averageStrokes(), stillLaidOut ? 1 : 0, chart.timelineShift()};
+        });
+        assertEquals(result[0], result[1], "nothing redrawn");
+        assertEquals(1, result[2], "no new layout requested");
+        assertEquals(-50, result[3], 0.5, "moved 5 of 50 minutes of 500 px to the left");
+
+    }
+
 }
